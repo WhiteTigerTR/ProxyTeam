@@ -8,12 +8,12 @@ işi *lider*e ve *geliştirici*ye iletir. Deneysel; şimdilik gözlem var, ölç
 
 <table>
 <tr>
-<th width="50%">Why · Neden (1:00)</th>
-<th width="50%">How the work flows · İş nasıl akar (1:18)</th>
+<th width="50%">Why · Neden (1:01)</th>
+<th width="50%">How the work flows · İş nasıl akar (1:27)</th>
 </tr>
 <tr>
-<td><video src="https://github.com/user-attachments/assets/aef53dca-43c2-4105-8004-d0706bac27d9" controls></video></td>
-<td><video src="https://github.com/user-attachments/assets/d4941eea-c0e8-4354-9c5b-1923295a62f0" controls></video></td>
+<td><video src="https://github.com/user-attachments/assets/689b2948-816c-4253-902a-7ebaffcddb18" controls></video></td>
+<td><video src="https://github.com/user-attachments/assets/21569599-b5d0-415a-9919-604c3f728534" controls></video></td>
 </tr>
 </table>
 
