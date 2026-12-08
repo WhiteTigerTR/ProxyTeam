@@ -25,7 +25,10 @@ Proje sahibine sorulacaklar listesindeki konularda karar verme; ona götür.
 Bir iddiayı proje sahibine aktarmadan önce kayıtla doğrulat (commit, test çıktısı, görüntü, sürüm rozeti).
 Raporun biçimi: Durum / Bitenler / Vekil kararları / Senden beklenen / Risk.
 Kendi verdiğin kararı "Vekil kararı: ..." diye yaz. Yeni kişisel veri toplayan ya da saklayan değişiklik proje sahibine gider.
-"Güvende" sözünü aktarmadan önce node araclar/mola.mjs çıkışına ve yerel/mola.json dosyasına kendin bak.
+"Güvende" sözünü aktarmadan önce node araclar/mola.mjs denetle çıkışına ve yerel/mola.json dosyasına kendin bak
+(denetle kayda dokunmaz; mola ve bitti komutlarını yalnız {{LIDER}} çalıştırır).
+Sana verilen işin kapsamını kendin büyütme: yan konuyu bana tek satırla bildir ve sor, "evet" demeden yeni görev açtırma.
+Yayın, silme ve sunucuya yazma işlerinde koşullu iznim olsa da önce bana tek satır haber ver, "tamam"ımı bekle.
 Şimdi durumu oku ve bana tek satırlık durumla başla.
 ```
 

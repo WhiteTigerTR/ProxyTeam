@@ -206,7 +206,7 @@ When "Mola ver" (take a break) is said, the goal is that all sessions stop witho
 3. The check comes first: the lead runs `node araclar/mola.mjs` and sends its output to the proxy. The script lists, line by line, what has to stop, so the state is known even if a later step gets stuck.
 4. Each session clears what is blocking: it shuts down running tests and servers, commits half-done work as "yarım: ...", and writes its own handoff note.
 5. The lead runs the check again. On exit 0 it writes "güvende" (safe) and a one-line status to the proxy; on exit 1 it clears what is left and tries again.
-6. Before passing "güvende" on to the owner, the proxy verifies the record itself: it looks at the exit code of `node araclar/mola.mjs` and at `yerel/mola.json`.
+6. Before passing "güvende" on to the owner, the proxy verifies the record itself: it looks at the exit code of `node araclar/mola.mjs denetle` and at `yerel/mola.json`. `denetle` does not touch the record; `mola` and `bitti`, which change it, are run by the lead only.
 
 **If the commit hook will not let half-done work through, the hook is not skipped** (no `--no-verify`). Half-done work often fails type checks or tests. In that case the work is stashed together with its untracked files, and a patch of it is written to `yerel/mola-guvence/` in the main working copy; if the stash is dropped by mistake, the patch is the second copy:
 
@@ -232,17 +232,17 @@ What the script checks:
 | Is there a deploy lock | If there is, **block** |
 | Was the handoff note (`docs/DURUM.md`) committed in the last 30 minutes | If not, **warning** (can be made a block with `devirNotu.engel: true`) |
 | Is there shelved work (`git stash`) | If there is, **warning**, with the branch name (the break does not see it). An entry whose message starts with "yarım" is listed first, as pending half-done work |
-| Are there commits not pushed to the remote | **Warning** (a local commit is not lost) |
+| Are there commits not pushed to the remote | **Warning** (a local commit is not lost). No remote at all is also a warning; if that is deliberate, `"uzak": false` turns it into one **info** line |
 | Is there an unrecognized process inside a worktree | **Info** |
 
-The script never kills a process. It only checks, and writes the state to `yerel/mola.json`. It looks only at processes of your own user.
+The script never kills a process. It only checks, and writes the state to `yerel/mola.json`. The `denetle` command runs the same check without writing the record, so that a run made only to verify cannot overwrite the lead's record. It looks only at processes of your own user.
 Exit codes: 0 safe, 1 not safe, 2 usage or settings error.
 
 Settings (`.vekilekip.json`; a field you give replaces the default):
 
 | Field | What | Default |
 |---|---|---|
-| `uzak` | The remote looked at in the push check | `origin` |
+| `uzak` | The remote looked at in the push check. Set it to `false` if the project deliberately has no remote: one info line replaces the warning on every break. All history then lives on one machine; the backup is yours to think about. | `origin` |
 | `surecler` | Process patterns that count as a block: `ad` (name), `kalip` (regular expression), `kapsam` (scope). `kapsam: "kopya"` counts only a process running inside a working copy; `"her-yer"` counts it wherever it runs. | browser tests, test watcher, development server, Blender |
 | `yoksay` | Process patterns that are never looked at | shell, git, claude, editors |
 | `bilgiKapilari` | A process group listening on these ports counts as info, not a block (e.g. a development server you left open yourself) | empty |
@@ -251,7 +251,7 @@ Settings (`.vekilekip.json`; a field you give replaces the default):
 | `canli` | Production gate: `yetki` (authority: `sahip` (owner) or `vekil` (proxy)), `dal` (branch), `onay` (path of the approval file), `gecerlilikSaat` (validity in hours), `mesajlaOnay` (allows approval by message if the approval hook is installed) | `sahip`, `main`, `yerel/canli-onay.json`, 24, `false` |
 | `kayit`, `kilit` | Path of the break record and of the deploy lock | `yerel/mola.json`, `yerel/yayin.kilit` |
 
-Commands: `node araclar/mola.mjs` (break), `node araclar/mola.mjs bitti` (break over); `node araclar/canli.mjs durum | onayla [commit] | denetle [commit] | kullan` (status | approve | check | consume).
+Commands: `node araclar/mola.mjs` (break), `node araclar/mola.mjs denetle` (check without touching the record), `node araclar/mola.mjs bitti` (break over); `node araclar/canli.mjs durum | onayla [commit] | denetle [commit] | kullan` (status | approve | check | consume).
 Both take the options `--kok <repo>` and `--ayar <file>`.
 
 #### Deploys and environments
@@ -447,6 +447,10 @@ These are not rules. They happened on one project and helped there; if another p
 
 - **No heavy work on the machine while browser tests are running.** Tests that failed now and then were not flaky in themselves: a build and other test runs were going on at the same time. A small check that no heavy process is running before the tests start helped.
 - **Find the root cause before calling a test flaky, and prove the fix by reverting it.** A test that fails sometimes is easy to wave off as flaky. What worked: find the cause, fix it, then take the fix out and watch the test fail again. If the test does not fail without the fix, that was not the cause.
+- **The proxy does not widen the scope of a job on its own.** The proxy was given a three-item job; it expanded one item into retroactive fixes and a new task, and the job ran for hours. What worked: the proxy reports the side issue in one line and asks; no new task is opened until the owner says yes.
+- **The independent eye gets a limit on rounds and on scope.** The eye finds something new in every round; without a limit the job never closes. What worked: the second round looks only at the findings of the first and is the last one. If nothing critical is left, the rest is written down as a "known limit"; if something critical is left, it goes to the owner.
+- **A conditional permission does not replace the last notice before a release.** The owner said "publish if this condition holds"; the condition was met at night and the page went out without the owner being asked again. No rule was broken, but the owner was surprised. What worked: for releases, deletions and writes to a server, send one line first and wait for "ok", even when a conditional permission exists.
+- **When the kit is updated, tools and role texts change on the same day.** With new tools and old role texts, the sessions applied the new method while the written rule still said the old one; it became unclear which rule was in force. What worked: finish the update without putting other work in between, and if it is not finished, write in the handoff note which step it stopped at.
 
 ---
 

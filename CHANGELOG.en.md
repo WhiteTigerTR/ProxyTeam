@@ -5,6 +5,17 @@ English · [Türkçe](DEGISIKLIKLER.md)
 What changed in the kit, and what to do in a project where the kit is already installed. Newest entry first.
 `kur.sh` can be run again: it does not touch existing files and leaves the new version of each changed file as `.yeni`.
 
+When you update, change the tools and the role texts on the same day; if other work goes in between, the sessions run the new tools under the old written rules.
+
+## 08.12.2026
+
+| Change | What to do in an installed project |
+|---|---|
+| `mola.mjs denetle`: the same check without touching the record. The proxy uses it to verify; before, the proxy's verification run overwrote the lead's record. | Take the new `mola.mjs`; update the `CLAUDE.md` section and `docs/ekip/ilk-mesajlar.md` together. |
+| `"uzak": false` in `.vekilekip.json`: in a project that deliberately has no remote, the warning printed on every break becomes one info line. | Set it if you deliberately have no remote. |
+| Two items added to the proxy's authority: the proxy does not widen the scope of a job on its own; for releases, deletions and writes to a server it sends a notice first, even when a conditional permission exists. | Comes with the same two files. |
+| Four lessons added to the guide's "lessons from use" section (scope, a round limit for the independent eye, conditional permission, not leaving an update half done). They are not rules; the ten rules are unchanged. | Nothing. |
+
 ## 27.11.2026
 
 | Change | What to do in an installed project |

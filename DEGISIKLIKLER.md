@@ -5,6 +5,17 @@
 Kitte neyin değiştiğini ve kiti daha önce kurmuş bir projede ne yapmanız gerektiğini yazar. En yeni giriş en üsttedir.
 `kur.sh` yeniden çalıştırılabilir: var olan dosyaya dokunmaz, değişen her dosyanın yenisini `.yeni` olarak bırakır.
 
+Güncellerken araçları ve rol metinlerini aynı gün değiştirin; araya iş koyarsanız oturumlar yeni araçla ama eski yazılı kuralla çalışır.
+
+## 08.12.2026
+
+| Değişiklik | Kurulu projede ne yapmalı |
+|---|---|
+| `mola.mjs denetle`: aynı denetim, kayda dokunmadan. Vekil doğrulamak için bunu kullanır; önceden vekilin doğrulama koşusu liderin kaydının üstüne yazıyordu. | Yeni `mola.mjs` dosyasını alın; `CLAUDE.md` bölümünü ve `docs/ekip/ilk-mesajlar.md` dosyasını birlikte güncelleyin. |
+| `.vekilekip.json` içinde `"uzak": false`: bilerek uzak deposu olmayan projede her molada çıkan uyarı tek satır bilgiye döner. | Uzak deponuz bilerek yoksa ayara yazın. |
+| Vekil yetkisine iki madde: vekil işin kapsamını kendi büyütmez; yayın, silme ve sunucuya yazma işlerinde koşullu izin olsa da önce haber verir. | Aynı iki dosyayla gelir. |
+| Kılavuzun "kullanımdan çıkan dersler" bölümüne dört ders eklendi (kapsam, bağımsız göze tur sınırı, koşullu izin, güncellemenin yarıda kalmaması). Bunlar kural değil; on kural değişmedi. | Bir şey gerekmez. |
+
 ## 27.11.2026
 
 | Değişiklik | Kurulu projede ne yapmalı |

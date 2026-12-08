@@ -27,6 +27,8 @@ Oturumlar ve hesaplar:
 ### Vekil yetkisi
 - **{{VEKIL}} karar verir** (kayda "vekil kararı" diye girer): iş sırası ve öncelik; teknik yöntem; ücretsiz ve açık lisanslı araç ya da varlık deneme; dev ortamına yayın; daha önce konmuş ölçütlere dayanan, geri alınabilir tasarım ayrıntısı.
 - **Proje sahibine sorulur** ({{VEKIL}} götürür): para; elle indirilecek bağlantı; sır; veri silme; dışarıya gönderme; geri dönüşü zor karar; duyuru ve erişim açma; hukuki metin; son görsel ve tasarım onayı; yeni kişisel veri toplayan ya da saklayan değişiklik (ör. yeni bir kayıt, izleme, form alanı).
+- **Kapsam.** {{VEKIL}} kendisine verilen işin kapsamını kendi büyütmez. İş sırasında çıkan yan konuyu proje sahibine tek satırla bildirir ve sorar; "evet" gelmeden yeni görev açtırmaz.
+- **Son haber.** Yayın, silme ve sunucuya yazma işlerinde koşullu izin olsa da {{VEKIL}} önce proje sahibine tek satır haber verir ve "tamam" bekler.
 - **Canlıya çıkış** bu projede {{CANLI_METNI}}
 
 ### Ortak bellek depodur
@@ -49,7 +51,7 @@ Her büyük görev bitince ya da bir saatten uzun aradan önce: kendi devir notu
 - Sıra önemlidir. Önce denetim: {{LIDER}} `node araclar/mola.mjs` çalıştırır ve çıktısını (engel ve uyarı satırlarıyla) {{VEKIL}} oturumuna yazar. Böylece bir adım takılsa bile durum bilinir.
 - Sonra engeller kapatılır: uzun süreçler durdurulur, yarım iş "yarım" diye commit edilir, herkes kendi devir notunu yazar. Commit kancası geçirmiyorsa kanca atlanmaz (`--no-verify` yok): iş `git stash push -u -m "yarım: ..."` ile rafa alınır, yaması `yerel/mola-guvence/<dal>.patch` dosyasına yazılır (`git stash show -p --include-untracked`), yeri devir notuna yazılır.
 - {{LIDER}} denetimi yeniden çalıştırır. Çıkış 0 ise {{VEKIL}} oturumuna "güvende" ve tek satır durum yazar.
-- {{VEKIL}} "güvende" sözünü proje sahibine iletmeden önce kaydı kendisi doğrular: `node araclar/mola.mjs` çıkışına ve `yerel/mola.json` dosyasına bakar.
+- {{VEKIL}} "güvende" sözünü proje sahibine iletmeden önce kaydı kendisi doğrular: `node araclar/mola.mjs denetle` çıkışına ve `yerel/mola.json` dosyasına bakar. `denetle` kayda dokunmaz; `mola` ve `bitti` komutlarını yalnız {{LIDER}} çalıştırır.
 - Yayın yarıda kesilmez: ya biter ya önceki sürüme dönülür.
 - "Mola bitti" denince {{LIDER}} `node araclar/mola.mjs bitti` çalıştırır; herkes kendi devir notundan devam eder.
 

@@ -7,6 +7,8 @@
 //
 //   node araclar/mola.mjs [mola]     Durmak güvenli mi? Güvenliyse kayıt "molada" olur, çıkış 0.
 //                                    Değilse neyin durması gerektiğini satır satır yazar, çıkış 1.
+//   node araclar/mola.mjs denetle    Aynı denetim, ama kayda dokunmaz. Doğrulamak isteyen oturum (ör. vekil) bunu
+//                                    kullanır; "mola" ve "bitti" kaydı değiştirir, onları yalnız lider çalıştırır.
 //   node araclar/mola.mjs bitti      Kayıt "çalışıyor" olur. Kopyalar molaya girerken kaydedilen commit'te mi,
 //                                    bakar. Fark varsa yazar, çıkış 1. Rafta (git stash) iş varsa uyarır.
 //
@@ -16,7 +18,8 @@
 //
 // Denetlenenler:
 //   - her çalışma kopyası (git worktree list) temiz mi; dalı ve commit'i,
-//   - uzak depoya gönderilmemiş commit (uyarı; yerel commit kayıp değildir, mola engellenmez),
+//   - uzak depoya gönderilmemiş commit (uyarı; yerel commit kayıp değildir, mola engellenmez).
+//     Projenin bilerek uzak deposu yoksa ayarda "uzak": false yazılır; uyarı yerine tek satır bilgi çıkar,
 //   - ayarda tanımlı süreçler çalışıyor mu (engel),
 //   - kopyaların içinde çalışan ama tanınmayan süreçler (bilgi),
 //   - yayın kilidi var mı (engel: yayın yarıda kesilmez),
@@ -34,6 +37,9 @@
 //
 //   node araclar/mola.mjs [mola]     Is it safe to stop? If so the record becomes "molada" (on break), exit 0.
 //                                    If not, it lists line by line what has to stop, exit 1.
+//   node araclar/mola.mjs denetle    The same check, but it does not touch the record. A session that only wants to
+//                                    verify (e.g. the proxy) uses this; "mola" and "bitti" change the record and are
+//                                    run by the lead only.
 //   node araclar/mola.mjs bitti      The record becomes "çalışıyor" (working). Checks whether the working copies are
 //                                    at the commit recorded when the break started. Prints any difference, exit 1.
 //                                    Warns if there is stashed work (git stash).
@@ -44,7 +50,8 @@
 //
 // What is checked:
 //   - that every working copy (git worktree list) is clean, plus its branch and commit,
-//   - commits not pushed to the remote (warning; a local commit is not lost, the break is not blocked),
+//   - commits not pushed to the remote (warning; a local commit is not lost, the break is not blocked).
+//     If the project deliberately has no remote, set "uzak": false in the config; one info line replaces the warning,
 //   - processes listed in the config that are still running (blocker),
 //   - unrecognized processes running inside the working copies (info),
 //   - a deploy lock (blocker: a deploy is never cut off halfway),
@@ -107,7 +114,7 @@ export function ayariHazirla(ham = {}) {
   const bilinmeyen = Object.keys(ham).filter((a) => !AYAR_ANAHTARLARI.has(a));
   if (bilinmeyen.length) throw new Error(`bilinmeyen ayar: ${bilinmeyen.join(", ")}`);
   const a = { ...VARSAYILAN_AYAR, ...ham };
-  if (typeof a.uzak !== "string" || !a.uzak) throw new Error("uzak: dolu bir metin olmalı");
+  if (a.uzak !== false && (typeof a.uzak !== "string" || !a.uzak)) throw new Error("uzak: dolu bir metin ya da false (bilerek uzak depo yok) olmalı");
   for (const alan of ["kayit", "kilit"]) {
     if (typeof a[alan] !== "string" || !a[alan] || path.isAbsolute(a[alan]) || a[alan].split(/[\\/]/).includes("..")) {
       throw new Error(`${alan}: depo içinde göreli bir yol olmalı`);
@@ -166,7 +173,7 @@ export function argumanlariCoz(argv) {
   if (secenek.komut === "yardim") return secenek;
   if (kalan[0] === "mola") kalan.shift();
   if (kalan.length === 0) secenek.komut = "mola";
-  else if (kalan.length === 1 && kalan[0] === "bitti") secenek.komut = "bitti";
+  else if (kalan.length === 1 && (kalan[0] === "bitti" || kalan[0] === "denetle")) secenek.komut = kalan[0];
   else throw new Error(`bilinmeyen komut: ${kalan.join(" ")}`);
   return secenek;
 }
@@ -317,6 +324,7 @@ export function karar({ kopyalar, kirliler, gonderilmemis, uzakYok = [], surecle
   if (devirNotu) (devirNotu.engel ? engel : uyari).push(devirNotu.ileti);
   uyari.push(...rafSatirlari(raflar));
   for (const g of gonderilmemis) uyari.push(`${g.yol}: ${uzak} deposuna gönderilmemiş ${g.sayi} commit (git push ${uzak} ${g.dal ?? "<dal>"})`);
+  if (uzak === false) bilgi.push("uzak depo denetimi kapalı (ayar: uzak false); commit'ler yalnız bu makinede duruyor");
   for (const y of uzakYok) uyari.push(`${y}: "${uzak}" adlı uzak depo yok ya da hiç alınmamış; gönderim denetlenemedi`);
   for (const [anahtar, pidler] of grupla(surecler.bilgiler)) bilgi.push(`${anahtar}: PID ${pidler.join(", ")}; bilgi kapısını dinliyor, durmayı engellemez`);
   for (const b of surecler.bilinmeyenler ?? []) bilgi.push(`tanınmayan süreç (${b.kopya}): PID ${b.pid} ${b.komut}`);
@@ -482,8 +490,8 @@ function topla(kok, ayar) {
   const uzakYok = [];
   const kilitler = [];
   const gorulenKilitler = new Set(); // yerel/ başka kopyaya bağ olabilir; aynı kilit bir kez yazılır / EN: yerel/ may be a link to another copy; the same lock is reported once
-  const uzakVar = cikti("git", ["for-each-ref", "--count=1", `refs/remotes/${ayar.uzak}/`], { cwd: kok }).trim() !== "";
-  if (!uzakVar && kopyalar.length) uzakYok.push(kopyalar[0].yol);
+  const uzakVar = ayar.uzak !== false && cikti("git", ["for-each-ref", "--count=1", `refs/remotes/${ayar.uzak}/`], { cwd: kok }).trim() !== "";
+  if (ayar.uzak !== false && !uzakVar && kopyalar.length) uzakYok.push(kopyalar[0].yol);
   for (const k of kopyalar) {
     const degisen = cikti("git", ["status", "--porcelain"], { cwd: k.yol }).split("\n").filter(Boolean).length;
     if (degisen) kirliler.push({ yol: k.yol, sayi: degisen });
@@ -515,8 +523,9 @@ function yaz(yol, veri) {
   fs.writeFileSync(yol, JSON.stringify(veri, null, 2) + "\n");
 }
 
-const YARDIM = `Kullanım: node mola.mjs [mola|bitti] [--kok <yol>] [--ayar <yol>]
+const YARDIM = `Kullanım: node mola.mjs [mola|denetle|bitti] [--kok <yol>] [--ayar <yol>]
   mola    durmak güvenli mi? (çıkış 0 güvenli, 1 değil)
+  denetle aynı denetim, kayda dokunmadan
   bitti   moladan dön; kopyalar kaydedilen commit'te mi?
 Ayar: ana kopyadaki ${AYAR_DOSYASI} (yoksa varsayılanlar).`;
 
@@ -586,14 +595,17 @@ function ana() {
   const k = karar(bulgular, ayar.uzak);
   for (const b of k.bilgi) console.log("BİLGİ  " + b);
   for (const u of k.uyari) console.log("UYARI  " + u);
+  // "denetle" kayda dokunmaz: doğrulama koşusu liderin kaydının üstüne yazmasın.
+  // EN: "denetle" leaves the record alone, so a verification run cannot overwrite the lead's record.
+  const kaydet = secenek.komut !== "denetle";
   if (!k.guvenli) {
-    yaz(kayitYolu, { durum: "mola-bekliyor", zaman, engel: k.engel, uyari: k.uyari, bilgi: k.bilgi, kopyalar: k.kopyalar });
+    if (kaydet) yaz(kayitYolu, { durum: "mola-bekliyor", zaman, engel: k.engel, uyari: k.uyari, bilgi: k.bilgi, kopyalar: k.kopyalar });
     console.log("Mola için durması gerekenler:");
     for (const e of k.engel) console.log("  - " + e);
     process.exit(1);
   }
-  yaz(kayitYolu, { durum: "molada", zaman, uyari: k.uyari, bilgi: k.bilgi, kopyalar: k.kopyalar });
-  console.log(`Güvende: ${k.kopyalar.length} kopya temiz, çalışan iş yok. Kayıt: ${ayar.kayit}`);
+  if (kaydet) yaz(kayitYolu, { durum: "molada", zaman, uyari: k.uyari, bilgi: k.bilgi, kopyalar: k.kopyalar });
+  console.log(`Güvende: ${k.kopyalar.length} kopya temiz, çalışan iş yok. ${kaydet ? `Kayıt: ${ayar.kayit}` : "Kayda dokunulmadı (denetle)."}`);
   for (const x of k.kopyalar) console.log(`  ${x.dal ?? "(ayrık)"} ${x.commit.slice(0, 7)}  ${x.yol}`);
 }
 

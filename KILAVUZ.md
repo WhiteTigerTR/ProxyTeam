@@ -201,7 +201,7 @@ Neden: uzun bağlam her adımda yeniden okunur ve kotayı yer. Beklenti, temiz b
 3. Önce denetim: lider `node araclar/mola.mjs` çalıştırır ve çıktısını vekile yazar. Betik neyin durması gerektiğini satır satır söyler; böylece sonraki adımlardan biri takılsa bile durum bilinir.
 4. Her oturum engelleri kapatır: çalışan testi ve sunucuyu durdurur, yarım işi "yarım: ..." diye commit eder, kendi devir notunu yazar.
 5. Lider denetimi yeniden çalıştırır. Çıkış 0 ise vekile "güvende" ve tek satır durum yazar; çıkış 1 ise kalan engelleri kapatıp yeniden dener.
-6. Vekil "güvende" sözünü proje sahibine iletmeden önce kaydı kendisi doğrular: `node araclar/mola.mjs` çıkışına ve `yerel/mola.json` dosyasına bakar.
+6. Vekil "güvende" sözünü proje sahibine iletmeden önce kaydı kendisi doğrular: `node araclar/mola.mjs denetle` çıkışına ve `yerel/mola.json` dosyasına bakar. `denetle` kayda dokunmaz; kaydı değiştiren `mola` ve `bitti` komutlarını yalnız lider çalıştırır.
 
 **Commit kancası yarım işi geçirmiyorsa kanca atlanmaz** (`--no-verify` kullanılmaz). Yarım iş çoğu zaman tür denetiminden ya da testten geçmez. O durumda iş, izlenmeyen dosyalarıyla birlikte rafa alınır ve yaması ana kopyadaki `yerel/mola-guvence/` klasörüne yazılır; raf yanlışlıkla silinirse yama ikinci kopyadır:
 
@@ -227,17 +227,17 @@ Betik ne denetler:
 | Yayın kilidi var mı | Varsa **engel** |
 | Devir notu (`docs/DURUM.md`) son 30 dakikada commit edildi mi | Edilmediyse **uyarı** (`devirNotu.engel: true` ile engel yapılabilir) |
 | Rafa kaldırılmış iş (`git stash`) var mı | Varsa **uyarı**, dal adıyla (mola onu görmez). İletisi "yarım" ile başlayan kayıt bekleyen yarım iş diye önde yazılır |
-| Uzak depoya gönderilmemiş commit var mı | **Uyarı** (yerel commit kayıp değildir) |
+| Uzak depoya gönderilmemiş commit var mı | **Uyarı** (yerel commit kayıp değildir). Uzak depo hiç yoksa da uyarı; bilerek yoksa `"uzak": false` ile tek satır **bilgi** olur |
 | Worktree içinde tanınmayan süreç var mı | **Bilgi** |
 
-Betik hiçbir süreci öldürmez. Yalnız denetler ve durumu `yerel/mola.json` dosyasına yazar. Yalnız sizin kullanıcınızın süreçlerine bakar.
+Betik hiçbir süreci öldürmez. Yalnız denetler ve durumu `yerel/mola.json` dosyasına yazar. `denetle` komutu aynı denetimi yapar ama kaydı yazmaz: doğrulamak için çalıştırılan betik, liderin kaydının üstüne yazmasın diye. Yalnız sizin kullanıcınızın süreçlerine bakar.
 Çıkış kodları: 0 güvenli, 1 değil, 2 kullanım ya da ayar hatası.
 
 Ayarlar (`.vekilekip.json`; verilen alan varsayılanın yerine geçer):
 
 | Alan | Ne | Varsayılan |
 |---|---|---|
-| `uzak` | Gönderim denetiminde bakılan uzak depo | `origin` |
+| `uzak` | Gönderim denetiminde bakılan uzak depo. Projenin bilerek uzak deposu yoksa `false`: her molada uyarı yerine tek satır bilgi çıkar. Bu durumda bütün geçmiş tek makinededir; yedeğini siz düşünürsünüz. | `origin` |
 | `surecler` | Engel sayılan süreç kalıpları: `ad`, `kalip` (düzenli ifade), `kapsam`. `kapsam: "kopya"` yalnız bir çalışma kopyasının içinde çalışan süreci sayar; `"her-yer"` nerede çalışırsa çalışsın sayar. | tarayıcı testi, test izleyici, geliştirme sunucusu, Blender |
 | `yoksay` | Hiç bakılmayan süreç kalıpları | kabuk, git, claude, düzenleyiciler |
 | `bilgiKapilari` | Bu kapıları dinleyen süreç grubu engel değil bilgi sayılır (ör. sizin açık bıraktığınız geliştirme sunucusu) | boş |
@@ -246,7 +246,7 @@ Ayarlar (`.vekilekip.json`; verilen alan varsayılanın yerine geçer):
 | `canli` | Canlı kapısı: `yetki` (`sahip` ya da `vekil`), `dal`, `onay` (onay dosyasının yolu), `gecerlilikSaat`, `mesajlaOnay` (onay kancası kuruluysa mesajla onaya izin verir) | `sahip`, `main`, `yerel/canli-onay.json`, 24, `false` |
 | `kayit`, `kilit` | Mola kaydının ve yayın kilidinin yolu | `yerel/mola.json`, `yerel/yayin.kilit` |
 
-Komutlar: `node araclar/mola.mjs` (mola), `node araclar/mola.mjs bitti`; `node araclar/canli.mjs durum | onayla [commit] | denetle [commit] | kullan`.
+Komutlar: `node araclar/mola.mjs` (mola), `node araclar/mola.mjs denetle` (kayda dokunmadan denetim), `node araclar/mola.mjs bitti`; `node araclar/canli.mjs durum | onayla [commit] | denetle [commit] | kullan`.
 İkisi de `--kok <depo>` ve `--ayar <dosya>` seçeneklerini alır.
 
 #### Yayın ve ortamlar
@@ -441,6 +441,10 @@ Bunlar kural değil. Tek bir projede yaşandı ve orada işe yaradı; başka bir
 
 - **Tarayıcı testi sürerken aynı makinede ağır iş yapılmaz.** Arada bir düşen testlerin nedeni testin kendisi değil, aynı anda çalışan derleme ve öbür test koşularıydı. Testten önce makinede ağır bir sürecin çalışmadığına bakan küçük bir denetim işe yaradı.
 - **"Kırılgan test" demeden önce kök neden aranır; düzeltme ters denemeyle kanıtlanır.** Bir testin bazen düşmesi "kırılgan" diye geçiştirilebilir. İşe yarayan yol: nedeni bul, düzelt, sonra düzeltmeyi geri al ve testin yeniden düştüğünü gör. Düzeltme geri alındığında test düşmüyorsa neden o değildir.
+- **Vekil verilen işin kapsamını kendi büyütmez.** Vekile üç maddelik bir iş verildi; vekil bir maddeyi geriye dönük düzeltmelere ve yeni bir göreve genişletti, iş saatlerce uzadı. İşe yarayan yol: vekil yan konuyu tek satırla bildirir ve sorar; proje sahibi "evet" demeden yeni görev açtırmaz.
+- **Bağımsız göze tur ve kapsam sınırı konur.** Göz her turda yeni bulgu çıkarır; sınır yoksa iş kapanmaz. İşe yarayan yol: ikinci tur yalnız ilk turun bulgularına bakar ve son turdur. Kritik bulgu kalmadıysa kalanlar "bilinen sınır" diye yazılır; kritik varsa proje sahibine gidilir.
+- **Koşullu izin, yayından önceki son haberin yerini tutmaz.** Proje sahibi "şu koşul sağlanırsa yayımla" dedi; koşul gece sağlandı ve sayfa ona bir daha sorulmadan yayımlandı. Kural çiğnenmedi, ama proje sahibi şaşırdı. İşe yarayan yol: yayın, silme ve sunucuya yazma işlerinde koşullu izin olsa da önce tek satır haber verilir ve "tamam" beklenir.
+- **Kit güncellenirken araçlar ve rol metinleri aynı gün değişir.** Araçlar yenilenip rol metinleri eski kalınca oturumlar yeni yöntemi uyguladı ama yazılı kural eskiyi söyledi; hangi kuralın geçerli olduğu belirsizleşti. İşe yarayan yol: güncellemeyi araya iş koymadan bitirmek, bitmediyse hangi adımda kalındığını devir notuna yazmak.
 
 ---
 

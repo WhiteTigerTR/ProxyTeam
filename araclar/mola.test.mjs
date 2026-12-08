@@ -52,6 +52,7 @@ test("argümanlar: mola, mola bitti, bitti, seçenekler, hatalar", () => {
   assert.equal(argumanlariCoz(["mola"]).komut, "mola");
   assert.equal(argumanlariCoz(["mola", "bitti"]).komut, "bitti");
   assert.equal(argumanlariCoz(["bitti"]).komut, "bitti");
+  assert.equal(argumanlariCoz(["denetle"]).komut, "denetle");
   assert.deepEqual(argumanlariCoz(["--kok", "/x", "bitti", "--ayar", "/y.json"]), { komut: "bitti", kok: "/x", ayar: "/y.json" });
   assert.equal(argumanlariCoz(["--yardim"]).komut, "yardim");
   assert.throws(() => argumanlariCoz(["dur"]), /bilinmeyen komut/);
@@ -64,6 +65,8 @@ test("ayar: varsayılan, değiştirme, hatalı alanlar", () => {
   assert.ok(ayar.surecler.length > 0);
   const ozel = ayariHazirla({ uzak: "yedek", surecler: [{ ad: "derleyici", kalip: "make" }], bilgiKapilari: [3000], _aciklama: "x" });
   assert.equal(ozel.uzak, "yedek");
+  assert.equal(ayariHazirla({ uzak: false }).uzak, false);
+  assert.throws(() => ayariHazirla({ uzak: "" }), /uzak/);
   assert.equal(ozel.surecler.length, 1);
   assert.equal(ozel.surecler[0].kapsam, "kopya");
   assert.deepEqual(ozel.bilgiKapilari, [3000]);
@@ -230,6 +233,26 @@ test("uçtan uca: temiz, kirli, kilit, mola bitti, molada commit", (t) => {
   assert.equal(r.kod, 0, r.cikti);
   assert.match(r.cikti, /UYARI  stash@\{0\} \(is\/deneme\): bekleyen yarım iş/);
   git(kopya, "stash", "drop", "-q");
+
+  // "denetle" kayda dokunmaz: "bitti" sonrası kayıt "çalışıyor" kalır.
+  // EN: "denetle" leaves the record alone: after "bitti" the record stays "çalışıyor".
+  const kayitYolu = path.join(depo, "yerel/mola.json");
+  const onceki = fs.readFileSync(kayitYolu, "utf8");
+  assert.equal(JSON.parse(onceki).durum, "çalışıyor");
+  r = mola(depo, "denetle");
+  assert.equal(r.kod, 0, r.cikti);
+  assert.match(r.cikti, /Güvende: 2 kopya.*Kayda dokunulmadı/);
+  assert.equal(fs.readFileSync(kayitYolu, "utf8"), onceki);
+
+  // "uzak": false: uzak depo uyarısı yerine tek satır bilgi. / EN: "uzak": false gives one info line instead of the warning.
+  fs.writeFileSync(path.join(depo, ".vekilekip.json"), JSON.stringify({ surecler: [], bilinmeyenleriYaz: false, uzak: false }));
+  git(depo, "commit", "-q", "-am", "ayar");
+  r = mola(depo, "denetle");
+  assert.equal(r.kod, 0, r.cikti);
+  assert.match(r.cikti, /BİLGİ  uzak depo denetimi kapalı/);
+  assert.doesNotMatch(r.cikti, /adlı uzak depo yok/);
+  fs.writeFileSync(path.join(depo, ".vekilekip.json"), JSON.stringify({ surecler: [], bilinmeyenleriYaz: false }));
+  git(depo, "commit", "-q", "-am", "ayar geri");
   assert.equal(JSON.parse(fs.readFileSync(path.join(depo, "yerel/mola.json"), "utf8")).durum, "çalışıyor");
 
   fs.writeFileSync(path.join(kopya, "b.txt"), "yarım\n");
