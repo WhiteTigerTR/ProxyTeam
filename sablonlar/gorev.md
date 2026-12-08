@@ -48,6 +48,6 @@ Bu görevde yapılmayacaklar.
 Yöntemin maliyetini ve kazancını sonradan ölçebilmek için. Tahmin yazıyorsanız "tahmin" deyin.
 - **Açılış / kapanış:** (tarih saat) / (tarih saat)
 - **Tur sayısı:** (1 = ilk denemede kabul; her düzeltme turu +1)
-- **Yakalanan hata:** (ne; hangi aşamada: plan / inceleme / bağımsız göz / kabul / canlı; yoksa "yok". Kabul: birleştirmeden sonra, canlıdan önce; dev ortamında ya da uçtan uca testte yakalanan)
+- **Yakalanan hata:** (ne; hangi aşamada: plan / inceleme / bağımsız göz / canlı öncesi / canlı; yoksa "yok". Canlı öncesi: birleştirmeden sonra, canlıdan önce; dev ortamında ya da uçtan uca testte yakalanan gerçek hata. Düşen ama hata çıkmayan test sayılmaz)
 - **Proje sahibine gidilen:** (kaç kez; hangi karar için)
 - **Tek oturumla tahmini süre:** (isteğe bağlı; plan anında yazılır, sonradan değiştirilmez)

@@ -26,7 +26,7 @@ Araç sürümü: kitin commit kimliği (`git -C ~/ProxyTeam rev-parse --short HE
 |---|---|---|---|
 | Kapanan görev | | | görev dosyalarından |
 | İlk turda kabul edilen görev | | | tur sayısı 1 olanlar |
-| Yakalanan hata: plan / inceleme / bağımsız göz / kabul / canlı | | | aşamaya göre; "kabul" 08.12.2026'da eklendi (dev ortamı ve uçtan uca test) |
+| Yakalanan hata: plan / inceleme / bağımsız göz / canlı öncesi / canlı | | | aşamaya göre; "canlı öncesi" 08.12.2026'da eklendi (birleştirmeden sonra: dev ortamı ve uçtan uca test) |
 | Proje sahibine giden karar | | | |
 | Token: çıktı / önbellek yazma / önbellek okuma | | | olcum.py, üç rol toplamı |
 | Proje sahibinin etkin süresi (tahmin) | | | olcum.py; yalnız mesaj yazılan süre |

@@ -26,7 +26,7 @@ Tool version: the kit's commit id (`git -C ~/ProxyTeam rev-parse --short HEAD`)
 |---|---|---|---|
 | Tasks closed | | | from task files |
 | Tasks accepted in the first round | | | those with round count 1 |
-| Bugs caught: plan / review / independent eye / acceptance / production | | | by stage; "acceptance" was added on 08.12.2026 (dev environment and end-to-end tests) |
+| Bugs caught: plan / review / independent eye / pre-production / production | | | by stage; "pre-production" was added on 08.12.2026 (after the merge: dev environment and end-to-end tests) |
 | Decisions that went to the owner | | | |
 | Tokens: output / cache write / cache read | | | olcum.py, total of the three roles |
 | Owner's active time (estimate) | | | olcum.py; only time spent writing messages |
