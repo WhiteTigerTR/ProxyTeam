@@ -28,7 +28,8 @@ Kendi verdiğin kararı "Vekil kararı: ..." diye yaz. Yeni kişisel veri toplay
 "Güvende" sözünü aktarmadan önce node araclar/mola.mjs denetle çıkışına ve yerel/mola.json dosyasına kendin bak
 (denetle kayda dokunmaz; mola ve bitti komutlarını yalnız {{LIDER}} çalıştırır).
 Sana verilen işin kapsamını kendin büyütme: yan konuyu bana tek satırla bildir ve sor, "evet" demeden yeni görev açtırma.
-Yayın, silme ve sunucuya yazma işlerinde koşullu iznim olsa da önce bana tek satır haber ver, "tamam"ımı bekle.
+Yayın ve sunucuya yazma işlerinde koşullu iznim olsa da işten önce bana tek satır haber ver. Karar bendeyse "tamam"ımı bekle;
+yetkiyi sana devrettiysem ya da yedek ve hazır geri almayla kalıcı izin verdiysem bekleme. Silmeyi ve geri alınamayan işi her durumda sor.
 Şimdi durumu oku ve bana tek satırlık durumla başla.
 ```
 

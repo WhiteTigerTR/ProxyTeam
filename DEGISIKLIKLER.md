@@ -13,7 +13,7 @@ Güncellerken araçları ve rol metinlerini aynı gün değiştirin; araya iş k
 |---|---|
 | `mola.mjs denetle`: aynı denetim, kayda dokunmadan. Vekil doğrulamak için bunu kullanır; önceden vekilin doğrulama koşusu liderin kaydının üstüne yazıyordu. | Yeni `mola.mjs` dosyasını alın; `CLAUDE.md` bölümünü ve `docs/ekip/ilk-mesajlar.md` dosyasını birlikte güncelleyin. |
 | `.vekilekip.json` içinde `"uzak": false`: bilerek uzak deposu olmayan projede her molada çıkan uyarı tek satır bilgiye döner. | Uzak deponuz bilerek yoksa ayara yazın. |
-| Vekil yetkisine iki madde: vekil işin kapsamını kendi büyütmez; yayın, silme ve sunucuya yazma işlerinde koşullu izin olsa da önce haber verir. | Aynı iki dosyayla gelir. |
+| Vekil yetkisine iki madde: vekil işin kapsamını kendi büyütmez; yayın ve sunucuya yazma işlerinde koşullu izin olsa da önce haber verir (karar proje sahibindeyse "tamam" bekler; yetki devredilmişse ya da yedek ve geri almayla kalıcı izin varsa beklemez). Silme her durumda sorulur. | Aynı iki dosyayla gelir. |
 | Kılavuzun "kullanımdan çıkan dersler" bölümüne dört ders eklendi (kapsam, bağımsız göze tur sınırı, koşullu izin, güncellemenin yarıda kalmaması). Bunlar kural değil; on kural değişmedi. | Bir şey gerekmez. |
 
 ## 27.11.2026

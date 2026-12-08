@@ -28,7 +28,7 @@ Oturumlar ve hesaplar:
 - **{{VEKIL}} karar verir** (kayda "vekil kararı" diye girer): iş sırası ve öncelik; teknik yöntem; ücretsiz ve açık lisanslı araç ya da varlık deneme; dev ortamına yayın; daha önce konmuş ölçütlere dayanan, geri alınabilir tasarım ayrıntısı.
 - **Proje sahibine sorulur** ({{VEKIL}} götürür): para; elle indirilecek bağlantı; sır; veri silme; dışarıya gönderme; geri dönüşü zor karar; duyuru ve erişim açma; hukuki metin; son görsel ve tasarım onayı; yeni kişisel veri toplayan ya da saklayan değişiklik (ör. yeni bir kayıt, izleme, form alanı).
 - **Kapsam.** {{VEKIL}} kendisine verilen işin kapsamını kendi büyütmez. İş sırasında çıkan yan konuyu proje sahibine tek satırla bildirir ve sorar; "evet" gelmeden yeni görev açtırmaz.
-- **Son haber.** Yayın, silme ve sunucuya yazma işlerinde koşullu izin olsa da {{VEKIL}} önce proje sahibine tek satır haber verir ve "tamam" bekler.
+- **Son haber.** Yayın ve sunucuya yazma işlerinde koşullu izin olsa da {{VEKIL}} işten önce proje sahibine tek satır haber verir. Karar proje sahibindeyse "tamam" bekler. Proje sahibi yetkiyi devrettiyse ya da yedek ve hazır geri almayla kalıcı izin verdiyse beklemez; haber yine gider. Silme ve geri alınamayan iş her durumda sorulur.
 - **Canlıya çıkış** bu projede {{CANLI_METNI}}
 
 ### Ortak bellek depodur

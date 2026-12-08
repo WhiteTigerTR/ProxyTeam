@@ -13,7 +13,7 @@ When you update, change the tools and the role texts on the same day; if other w
 |---|---|
 | `mola.mjs denetle`: the same check without touching the record. The proxy uses it to verify; before, the proxy's verification run overwrote the lead's record. | Take the new `mola.mjs`; update the `CLAUDE.md` section and `docs/ekip/ilk-mesajlar.md` together. |
 | `"uzak": false` in `.vekilekip.json`: in a project that deliberately has no remote, the warning printed on every break becomes one info line. | Set it if you deliberately have no remote. |
-| Two items added to the proxy's authority: the proxy does not widen the scope of a job on its own; for releases, deletions and writes to a server it sends a notice first, even when a conditional permission exists. | Comes with the same two files. |
+| Two items added to the proxy's authority: the proxy does not widen the scope of a job on its own; for releases and writes to a server it sends a notice first, even when a conditional permission exists (it waits for "ok" if the decision is the owner's; it does not wait if the authority was delegated or a standing permission with backup and rollback exists). Deletions are always asked. | Comes with the same two files. |
 | Four lessons added to the guide's "lessons from use" section (scope, a round limit for the independent eye, conditional permission, not leaving an update half done). They are not rules; the ten rules are unchanged. | Nothing. |
 
 ## 27.11.2026
