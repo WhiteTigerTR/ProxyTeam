@@ -228,10 +228,10 @@ test("uçtan uca: temiz, kirli, kilit, mola bitti, molada commit", (t) => {
   assert.match(yama, /\+rafta/);
   r = mola(depo);
   assert.equal(r.kod, 0, r.cikti);
-  assert.match(r.cikti, /UYARI  stash@\{0\} \(is\/deneme\): bekleyen yarım iş/);
+  assert.match(r.cikti, /UYARI {2}stash@\{0\} \(is\/deneme\): bekleyen yarım iş/);
   r = mola(kopya, "bitti");
   assert.equal(r.kod, 0, r.cikti);
-  assert.match(r.cikti, /UYARI  stash@\{0\} \(is\/deneme\): bekleyen yarım iş/);
+  assert.match(r.cikti, /UYARI {2}stash@\{0\} \(is\/deneme\): bekleyen yarım iş/);
   git(kopya, "stash", "drop", "-q");
 
   // "denetle" kayda dokunmaz: "bitti" sonrası kayıt "çalışıyor" kalır.
@@ -249,7 +249,7 @@ test("uçtan uca: temiz, kirli, kilit, mola bitti, molada commit", (t) => {
   git(depo, "commit", "-q", "-am", "ayar");
   r = mola(depo, "denetle");
   assert.equal(r.kod, 0, r.cikti);
-  assert.match(r.cikti, /BİLGİ  uzak depo denetimi kapalı/);
+  assert.match(r.cikti, /BİLGİ {2}uzak depo denetimi kapalı/);
   assert.doesNotMatch(r.cikti, /adlı uzak depo yok/);
   fs.writeFileSync(path.join(depo, ".vekilekip.json"), JSON.stringify({ surecler: [], bilinmeyenleriYaz: false }));
   git(depo, "commit", "-q", "-am", "ayar geri");
